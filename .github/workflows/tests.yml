@@ -25,3 +25,11 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_*photo*.py'
       - run: python -m unittest discover -s tests -p test_article_media.py
       - run: python -m py_compile make_photos.py make_video.py article_media.py
+      - name: Check installed Python dependency compatibility
+        run: python -m pip check
+      - name: Audit installed collector dependencies
+        run: |
+          python -m pip freeze > /tmp/collector-constraints.txt
+          python -m venv /tmp/collector-audit
+          /tmp/collector-audit/bin/python -m pip install pip-audit==2.9.0
+          /tmp/collector-audit/bin/python -m pip_audit --strict -r /tmp/collector-constraints.txt --no-deps --disable-pip
