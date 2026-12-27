@@ -17,6 +17,11 @@ const ENRICH_TIMEOUT_MS = Number(process.env.ENRICH_TIMEOUT_MS || 10000);
 // before the pass ends so the upload always happens; rows past that point are sent without publisher facts.
 const STARTED = Date.now();
 const DEADLINE = Number(process.env.INGEST_DEADLINE) || 0;
+// A scheduled pass must never turn an exhausted shared deadline into a fresh local budget.
+if (DEADLINE && DEADLINE <= STARTED) {
+  console.error('::error title=Collector deadline exhausted::Pass not started; shared collection deadline has elapsed');
+  process.exit(1);
+}
 const PASSES_LEFT = Math.max(1, Number(process.env.PASSES || 1) - Math.max(0, Number(process.env.PASS || 1) - 1));
 const PASS_END = DEADLINE > STARTED ? STARTED + (DEADLINE - STARTED) / PASSES_LEFT : STARTED + Number(process.env.ENRICH_BUDGET_MS || 360000);
 const enrichOpen = () => Date.now() < PASS_END - 60000;
