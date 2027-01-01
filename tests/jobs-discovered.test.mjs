@@ -51,13 +51,13 @@ test('trusted manifest fetch retains cache on outage but visibly stops on invali
 test('automatic Workday retains exact local details without country facets and preserves expiry',async()=>{
   const s={...source(),automatic:true,strictDetailGeography:true,countries:['ZA']};
   const path='/job/Campus/Engineer_JR1';
-  const detail={jobReqId:'JR1',jobPostingSiteId:'External',title:'Engineer',externalUrl:s.careerUrl+path,location:'Campus',country:{descriptor:'South Africa'},jobRequisitionLocation:{country:{alpha2Code:'ZA'}},jobDescription:'Engineering role',endDate:'2027-01-01'};
+  const detail={jobReqId:'JR1',jobPostingSiteId:'External',title:'Engineer',externalUrl:s.careerUrl+path,location:'Campus',country:{descriptor:'South Africa'},jobRequisitionLocation:{country:{alpha2Code:'ZA'}},jobDescription:'Engineering role',endDate:'2099-01-01'};
   const run=async(change={})=>{
     let httpRequests=0;const scoped=async url=>{httpRequests++;return Response.json(url.endsWith('/jobs')?{total:1,jobPostings:[{title:'Engineer',externalPath:path,locationsText:'Campus'}],facets:[]}:{jobPostingInfo:{...detail,...change}});};
     scoped.diagnostics=()=>({httpRequests,elapsedMs:httpRequests*10,sourceRequestCap:false,budgetExhausted:false});
     return collectJobs(async()=>Response.json({rates:{}}),()=>{},[s.id],{sources:[s],requestDelayMs:0,automaticFetch:()=>scoped});
   };
-  const r=await run();assert.equal(r.rows.length,1);assert.equal(r.rows[0].country,'ZA');assert.equal(r.rows[0].closing_ts,Date.parse('2027-01-01'));assert.deepEqual(r.ok,[]);
+  const r=await run();assert.equal(r.rows.length,1);assert.equal(r.rows[0].country,'ZA');assert.equal(r.rows[0].closing_ts,Date.parse('2099-01-01'));assert.deepEqual(r.ok,[]);
   for(const change of [{jobReqId:'other'},{externalUrl:'https://other.example.com/job'},{country:{descriptor:'United States'}},{country:{}}])assert.equal((await run(change)).rows.length,0);
 });
 
